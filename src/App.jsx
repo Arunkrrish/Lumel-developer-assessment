@@ -39,11 +39,11 @@ function App() {
     }
   ]
 }
-  const [ stockDetails, setStockDetails ] = useState(stockData);
+  const [ stockDetails, setStockDetails ] = useState([]);
     
     useEffect(() => {
       let stock = []
-      stockDetails.map((d,i) => {
+      stockData.rows.map((d,i) => {
         d.dataId = i+1;
         d.parentId = i+1;
         d.input = 0;
@@ -61,16 +61,23 @@ function App() {
         })
         return d
       })
+      console.log(stock,"stock")
+      setStockDetails(stock);
       
-    })
+    }, [])
+
+    useEffect(() => {
+  console.log(stockDetails)
+    },[stockDetails])
     
    const handleStockData = (e,i) => {
-     let data = stockDetails
-     data[i].input = e.target.value;
-     setStockDetails(data)
+     let data = stockDetails;
+     data[i].input = (e.target.value || e.target.value == 0) ? parseInt(e.target.value) : e.target.value;
+     setStockDetails(data);
+     console.log(stockDetails)
    }
    
-   const handleAllocationPercentage = (e) => {
+   const handleAllocationPercentage = (e,i) => {
      let data = stockDetails
       let input = data[i].input
      let value = data[i].value
@@ -85,15 +92,16 @@ function App() {
      let totalValueofParent = filterData.reduce((acc,cur) => {
          return acc+cur.value
      },0)
-     }
-     data[parentDataIndex].value = totalValueofParent
+      data[parentDataIndex].value = totalValueofParent
       let parentDiffValue = totalValueofParent - parentValue
       data[parentDataIndex].variance = parentDiffValue/parentValue * 100 
+     }
+    
      data[i].input = "";
      setStockDetails(data)
    }
    
-   const handleAllocationValue = (e) => {
+   const handleAllocationValue = (e,i) => {
      let data = stockDetails;
      let input = data[i].input
      let value = data[i].value
@@ -107,19 +115,21 @@ function App() {
      let filterData = data.filter(k => k.parentId === data[i].parentId && k.childrenData === false);
      let totalValueofParent = filterData.reduce((acc,cur) => {
          return acc+cur.value
-     },0)
-     }
-     data[parentDataIndex].value = totalValueofParent
+     },0);
+      data[parentDataIndex].value = totalValueofParent
      let parentDiffValue = totalValueofParent - parentValue
       data[parentDataIndex].variance = parentDiffValue/parentValue * 100 
+     }
+    
      data[i].input = "";
      setStockDetails(data)
    }
     
 
   return (
-    <div>
+    <>
      <table>
+     <thead>
             <tr>
                 <th>Label</th>
                  <th>Value</th>
@@ -128,26 +138,29 @@ function App() {
                     <th>Allocation Val</th>
                      <th>Variance</th>
             </tr>
-            {stockDetails.rows.map((data,i) => { 
-                <tr>
+            </thead>
+             <tbody>
+            {stockDetails.length > 0 ? stockDetails.map((data,i) => { 
+               return ( <tr key={"stock-"+i}>
                 <td>{data.label}</td>
-                 <td>{data.Value}</td>
+                 <td>{data.value}</td>
                   <td>
-                    <input type="Number" name="stockValue" onChange={(e) => handleStockData(e,i)} />
+                    <input type="number" name="input" value={data.input} onChange={(e) => handleStockData(e,i)}/>
                   </td>
                    <td>
-                     <button name="Allocation %" onClick={(e) => handleAllocationPercentage(e,i) }  /> 
+                     <button name="allocationPercentage" onClick={(e) => handleAllocationPercentage(e,i) }> Allocation % </button>
                    </td>
                    <td>
-                     <button name="Allocation value" onClick={(e) => handleAllocationValue(e,i) }  /> 
+                     <button name="allocationValue" onClick={(e) => handleAllocationValue(e,i) }>Allocation Val </button>
                    </td>
                     <td>
                     {data.variance} %
                    </td>
-            </tr>
-             })}
+            </tr> )
+             }) : <tr></tr>}
+             </tbody>
         </table>
-    </div>
+    </>
   )
 }
 
