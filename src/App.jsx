@@ -92,12 +92,13 @@ function App() {
      let totalValueofParent = filterData.reduce((acc,cur) => {
          return acc+cur.value
      },0)
+       let parentPrevValue = data[parentDataIndex].value
       data[parentDataIndex].value = totalValueofParent
-      let parentDiffValue = totalValueofParent - parentValue
-      data[parentDataIndex].variance = parentDiffValue/parentValue * 100 
+      let parentDiffValue = totalValueofParent - parentPrevValue
+      data[parentDataIndex].variance = parentDiffValue/parentPrevValue * 100 
      }
     
-     data[i].input = "";
+     data[i].input = 0;
      setStockDetails(data)
    }
    
@@ -116,12 +117,13 @@ function App() {
      let totalValueofParent = filterData.reduce((acc,cur) => {
          return acc+cur.value
      },0);
+       let parentPrevValue = data[parentDataIndex].value
       data[parentDataIndex].value = totalValueofParent
-     let parentDiffValue = totalValueofParent - parentValue
-      data[parentDataIndex].variance = parentDiffValue/parentValue * 100 
+     let parentDiffValue = totalValueofParent - parentPrevValue
+      data[parentDataIndex].variance = parentDiffValue/parentPrevValue * 100 
      }
     
-     data[i].input = "";
+     data[i].input = 0;
      setStockDetails(data)
    }
     
